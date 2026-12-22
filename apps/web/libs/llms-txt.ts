@@ -1,11 +1,13 @@
 import { splitAddress } from "./address";
 import { joinBlocks, linkList, section } from "./markdown-list";
-import { HOST, pageUrl } from "./site-url";
+import { HOST, markdownUrl, pageUrl } from "./site-url";
 import type { ContactStore, LinkItem, LlmsLabels, Locale, SitePage } from "./types";
 
 // https://llmstxt.org: an H1, a blockquote summary, free-form prose, then H2
 // sections holding lists of links. The "Optional" heading is a keyword of the
-// format and stays in English in both languages.
+// format and stays in English in both languages. So does the "when to use" in
+// the heading of the fields: /llms.txt is the French edition and the one every
+// agent asks for first, whatever language it reads.
 
 // Abbreviations that end in a period without ending a sentence. French legal
 // copy is full of them, and "…au titre de l art. 132-1" cut at the first period
@@ -71,8 +73,9 @@ export const leadSentence = (text: string | null | undefined, limit = 260): stri
 	return `${sentence.slice(0, cut > 0 ? cut : limit)}\u2026`;
 };
 
-// The guidance prose names the firm's phone and email. They are not retyped
-// here: footerContent.json is the canonical store for contact details, so the
+// The guidance prose names the firm's phone and email, and the two pages an
+// agent is told to read. None is retyped here: footerContent.json is the
+// canonical store for contact details and libs/site-url.ts for URLs, so the
 // copy carries placeholders and this fills them in. The phone it hands an
 // assistant is the E.164 form, because the displayed `(0)` trunk prefix does
 // not dial from outside France.
@@ -96,10 +99,18 @@ export const llmsHeader = ({ locale, labels, contact }: LlmsHeaderInput): string
 	const { street, phone } = splitAddress(contact[locale].address);
 	const email = contact[locale].email;
 
+	const values = {
+		street,
+		phone: contact.phone,
+		email,
+		expertise: markdownUrl(locale, "/expertise"),
+		contact: markdownUrl(locale, "/contact"),
+	};
+
 	return joinBlocks([
 		`# ${labels.footerLead}`,
 		`> ${labels.summary}`,
-		labels.guidance.map((line) => fill(line, { street, phone: contact.phone, email })).join("\n\n"),
+		labels.guidance.map((line) => fill(line, values)).join("\n\n"),
 		`${street}. ${phone}. ${email}`,
 	]);
 };

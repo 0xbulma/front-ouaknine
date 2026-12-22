@@ -15,10 +15,16 @@ function Cookie() {
 	const locale = useLocale();
 
 	return (
-		<div className={`${classes.container} ${isReady ? classes.show : ""}`}>
+		// The title is not a heading: the banner is server-rendered ahead of the
+		// page, so an h3 here put it before the h1 in the outline of every page. The
+		// region's label is what names the banner instead.
+		<section
+			className={`${classes.container} ${isReady ? classes.show : ""}`}
+			aria-label={CONTENT[locale].title}
+		>
 			<div className={classes.right}>
 				<div>
-					<h3 className={classes.title}>{CONTENT[locale].title}</h3>
+					<p className={classes.title}>{CONTENT[locale].title}</p>
 					<p className={classes.desc}>{CONTENT[locale].body}</p>
 				</div>
 
@@ -31,7 +37,7 @@ function Cookie() {
 					</Button>
 				</div>
 			</div>
-		</div>
+		</section>
 	);
 }
 

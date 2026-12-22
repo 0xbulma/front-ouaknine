@@ -40,6 +40,10 @@ function SiteSchema() {
 				geo: { "@type": "GeoCoordinates", ...footerContent.geo },
 				hasMap: footerContent.mapsUrl,
 				areaServed: { "@type": "City", name: org.areaServed },
+				// The practice in the words the home page uses for it. Kept in the copy
+				// file rather than read off the CMS list of fields: this block is on
+				// every page, and only the expertise pages fetch that list.
+				knowsAbout: org.knowsAbout,
 				// The same two facts as above, in the shape an assistant asked "how do
 				// I reach this firm" looks for.
 				contactPoint: {

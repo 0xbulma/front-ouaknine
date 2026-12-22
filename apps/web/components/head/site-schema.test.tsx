@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import footerContent from "../../content/footerContent.json";
 import organizationContent from "../../content/organizationContent.json";
 import { HOST } from "../../libs/site-url";
@@ -62,6 +62,22 @@ test("the English edition names the practice in English", () => {
 		description: organizationContent.en.description,
 	});
 	expect(nodeOfType(nodes, "WebSite")).toMatchObject({ inLanguage: "en" });
+});
+
+test("the practice says what it knows about, in the language of the page", () => {
+	expect(nodeOfType(graph(), "Attorney")?.knowsAbout).toStrictEqual([
+		"Droit pénal",
+		"Droit pénal des affaires",
+		"Enquêtes internes",
+	]);
+
+	cleanup();
+	setRouter({ locale: "en" });
+	expect(nodeOfType(graph(), "Attorney")?.knowsAbout).toStrictEqual([
+		"Criminal law",
+		"White-collar crime",
+		"Internal investigations",
+	]);
 });
 
 test("the phone the schema publishes is the dial-safe form", () => {

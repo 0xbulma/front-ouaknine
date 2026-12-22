@@ -453,9 +453,27 @@ Rules worth keeping:
   page from the layout) and `expertise-schema.tsx`, fed by
   `content/organizationContent.json` and `content/footerContent.json`. Contact
   facts have one home; do not retype the address into a schema block.
+- `knowsAbout` on the firm's node is `organizationContent.json`'s list, not the
+  CMS one: the block is on every page and only the expertise pages fetch the
+  fields. Each term has to be readable on the home page in that language, which
+  nothing checks, so grep the rendered page when either side changes.
 - `content/agentContent.json` holds the agent-facing copy: the llms.txt summary,
   the "when to use" guidance, the per-page notes. It is the one file to edit when
-  that wording changes.
+  that wording changes. `guidance` is what fits, what does not and how an agent
+  should proceed; it sits above the first H2, so `/llms-full.txt` opens on it
+  too, and it takes `{phone}`, `{email}`, `{expertise}` and `{contact}` rather
+  than a retyped number or URL.
+- **"(when to use)" stays in the heading of the fields, in both languages.**
+  `/llms.txt` is the French edition and the one every agent asks for first, and
+  Ora's `agent-instruction` check failed it while the heading was French only.
+  There is no `/AGENTS.md` and no agent skill on purpose: the first is a format
+  for coding agents in a repository, the second for a tool an agent installs, and
+  this site is neither.
+- **Nothing the layout puts ahead of the page may be a heading.** The cookie
+  banner, the call button and the header come before the h1 in the raw HTML, and
+  so would a heading in any of them. The banner is a labelled region with a
+  styled paragraph for a title; `components/layout/cookie.test.tsx` holds the
+  rule.
 
 ## Design system
 
