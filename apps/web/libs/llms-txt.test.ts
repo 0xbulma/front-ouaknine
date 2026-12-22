@@ -1,4 +1,5 @@
-import { type LlmsTxtInput, leadSentence, llmsTxt } from "./llms-txt";
+import agentContent from "../content/agentContent.json";
+import { type LlmsTxtInput, leadSentence, llmsHeader, llmsTxt } from "./llms-txt";
 import { HOST } from "./site-url";
 import type { ContactStore, LlmsLabels } from "./types";
 
@@ -194,6 +195,64 @@ test("the English edition is a full file, not the French one relabelled", () => 
 	expect(file.includes(`- [Français](${HOST}/)`), file).toBe(true);
 	expect(file.includes(`- [llms-full.txt](${HOST}/en/llms-full.txt)`), file).toBe(true);
 	expect(file.includes("Cabinet Ouaknine")).toBe(false);
+});
+
+// The published copy rather than a fixture: what an agent is told to do is the
+// wording, so that is what these two read.
+const published = (locale: "fr" | "en") =>
+	build({ locale, otherLocale: locale === "fr" ? "en" : "fr", labels: agentContent[locale] });
+
+test("the published guidance says what fits, what does not, and how to proceed", () => {
+	const parts = {
+		fr: [
+			"Situations qui relèvent du cabinet : ",
+			"Situations qui n’en relèvent pas : ",
+			"Comment procéder, pour un agent :",
+		],
+		en: ["Matters that fit: ", "Matters that do not fit: ", "How an agent should proceed:"],
+	};
+
+	for (const locale of ["fr", "en"] as const) {
+		const file = published(locale);
+		// Above the first H2, so /llms-full.txt opens on it as well.
+		const header = llmsHeader({ locale, labels: agentContent[locale], contact: CONTACT });
+		expect(file.startsWith(header), locale).toBe(true);
+		for (const part of parts[locale]) {
+			expect(header.split("\n").filter((line) => line.startsWith(part.trim()))).toHaveLength(1);
+		}
+
+		// The steps name the pages in the reader's language, and the way to reach
+		// the firm; no placeholder survives into the file.
+		const prefix = locale === "fr" ? "" : "/en";
+		expect(header.includes(`${HOST}${prefix}/expertise.md`), header).toBe(true);
+		expect(header.includes(`${HOST}${prefix}/contact.md`), header).toBe(true);
+		expect(header.includes(`(${CONTACT.phone})`), header).toBe(true);
+		expect(header.includes(`(${CONTACT[locale].email})`), header).toBe(true);
+		expect(file).not.toMatch(/\{\w+\}/);
+
+		expect(file).toMatch(/^## .+ \(when to use\)$/m);
+	}
+});
+
+test("the published file keeps the llmstxt.org shape", () => {
+	// One H1, a blockquote, then blocks with no H1 or H2 of their own; each H2 is
+	// at most one summary paragraph followed by a list of links.
+	for (const locale of ["fr", "en"] as const) {
+		const [top = "", ...sections] = published(locale).trimEnd().split(/^## /m);
+
+		expect(top.split("\n")[0], locale).toMatch(/^# \S/);
+		expect(top.split("\n")[2], locale).toMatch(/^> \S/);
+		expect(top.match(/^#{1,2} /gm), locale).toHaveLength(1);
+
+		expect(sections, locale).toHaveLength(3);
+		for (const body of sections) {
+			const blocks = body.trim().split("\n\n").slice(1);
+			expect(blocks.length, body).toBeLessThanOrEqual(2);
+			for (const line of blocks.at(-1)?.split("\n") ?? []) {
+				expect(line).toMatch(/^- \[[^\]]+\]\(https:\/\/[^)]+\)(: .+)?$/);
+			}
+		}
+	}
 });
 
 test("leadSentence reads through abbreviations, initials and decimals", () => {
